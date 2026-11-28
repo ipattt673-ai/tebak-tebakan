@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Hunter - Tebak Angka</title>
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#090d20,#171c3b,#10152d);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.game {
+  width: 100%;
+  max-width: 430px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 25px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 20px 70px #0008;
+  backdrop-filter: blur(15px);
+}
+.logo {
+  font-size: 45px;
+  margin-bottom: 10px;
+}
+h1 {
+  font-size: 28px;
+  color: #61e8ff;
+  letter-spacing: 2px;
+}
+.subtitle {
+  color: #aab4d4;
+  margin: 10px 0 25px;
+  font-size: 14px;
+}
+.stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+}
+.stat {
+  flex: 1;
+  padding: 13px 5px;
+  background: #ffffff10;
+  border-radius: 14px;
+}
+.stat span {
+  display: block;
+  font-size: 22px;
+  font-weight: bold;
+  color: #65eaff;
+}
+.stat small {
+  color: #aab4d4;
+}
+label {
+  display: block;
+  margin-bottom: 10px;
+  color: #c5cce4;
+}
+select, input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #424d78;
+  border-radius: 12px;
+  background: #151c39;
+  color: white;
+  font-size: 17px;
+  outline: none;
+  text-align: center;
+  margin-bottom: 14px;
+}
+input:focus {
+  border-color: #61e8ff;
+  box-shadow: 0 0 12px #61e8ff44;
+}
+button {
+  width: 100%;
+  border: none;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+}
+.guess-btn {
+  background: linear-gradient(90deg,#08c9ed,#7566ff);
+  color: white;
+}
+.restart-btn {
+  background: #ffffff15;
+  color: white;
+  margin-top: 12px;
+  border: 1px solid #ffffff30;
+}
+.message {
+  margin: 20px 0;
+  min-height: 55px;
+  padding: 15px;
+  background: #ffffff0c;
+  border-radius: 12px;
+  color: #65eaff;
+  line-height: 1.5;
+}
+.history {
+  color: #aab4d4;
+  font-size: 13px;
+  margin-top: 15px;
+  min-height: 20px;
+}
+.footer {
+  margin-top: 24px;
+  font-size: 11px;
+  color: #7783a8;
+}
+</style>
+</head>
+<body>
+
+<div class="game">
+  <div class="logo">🎯</div>
+  <h1>NUMBER HUNTER</h1>
+  <p class="subtitle">Bisakah kamu menemukan angka rahasia?</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span id="attempts">0</span>
+      <small>Percobaan</small>
+    </div>
+    <div class="stat">
+      <span id="score">0</span>
+      <small>Skor</small>
+    </div>
+    <div class="stat">
+      <span id="best">0</span>
+      <small>Rekor</small>
+    </div>
+  </div>
+
+  <label for="level">Pilih tingkat kesulitan</label>
+  <select id="level" onchange="newGame()">
+    <option value="10">Mudah (1 - 10)</option>
+    <option value="50" selected>Normal (1 - 50)</option>
+    <option value="100">Sulit (1 - 100)</option>
+    <option value="500">Extreme (1 - 500)</option>
+  </select>
+
+  <p style="margin-bottom:12px;color:#aab4d4">
+    Masukkan angka tebakanmu:
+  </p>
+
+  <input
+    type="number"
+    id="guess"
+    placeholder="Masukkan angka..."
+    min="1"
+    max="50"
+  >
+
+  <button class="guess-btn" onclick="checkGuess()">
+    🚀 TEBAK SEKARANG
+  </button>
+
+  <div class="message" id="message">
+    🎮 Ayo mulai! Masukkan tebakan pertamamu.
+  </div>
+
+  <div class="history" id="history">
+    Riwayat tebakan akan muncul di sini.
+  </div>
+
+  <button class="restart-btn" onclick="newGame()">
+    🔄 GAME BARU
+  </button>
+
+  <div class="footer">
+    NUMBER HUNTER © 2026 | HAVE FUN!
+  </div>
+</div>
+
+<script>
+let secret;
+let attempts = 0;
+let score = 0;
+let maxNumber = 50;
+let history = [];
+
+let best = Number(localStorage.getItem("numberHunterBest")) || 0;
+document.getElementById("best").textContent = best;
+
+function newGame() {
+  maxNumber = Number(document.getElementById("level").value);
+  secret = Math.floor(Math.random() * maxNumber) + 1;
+
+  attempts = 0;
+  score = 0;
+  history = [];
+
+  document.getElementById("attempts").textContent = 0;
+  document.getElementById("score").textContent = 0;
+  document.getElementById("guess").value = "";
+  document.getElementById("guess").min = 1;
+  document.getElementById("guess").max = maxNumber;
+  document.getElementById("guess").placeholder =
+    "Angka 1 sampai " + maxNumber;
+
+  document.getElementById("message").innerHTML =
+    "🎮 Angka rahasia sudah dipilih!<br>Tebak angka 1 - " + maxNumber;
+
+  document.getElementById("history").textContent =
+    "Riwayat tebakan akan muncul di sini.";
+}
+
+function checkGuess() {
+  const input = document.getElementById("guess");
+  const value = input.value;
+  const guess = Number(value);
+  const message = document.getElementById("message");
+
+  if (value === "" || !Number.isInteger(guess) ||
+      guess < 1 || guess > maxNumber) {
+    message.textContent =
+      "⚠️ Masukkan angka valid dari 1 sampai " + maxNumber + "!";
+    return;
+  }
+
+  if (history.includes(guess)) {
+    message.textContent = "⚠️ Angka itu sudah pernah kamu tebak!";
+    return;
+  }
+
+  attempts++;
+  history.push(guess);
+
+  document.getElementById("attempts").textContent = attempts;
+
+  if (guess < secret) {
+    message.innerHTML = "📈 TERLALU KECIL!<br>Coba angka yang lebih besar.";
+  } else if (guess > secret) {
+    message.innerHTML = "📉 TERLALU BESAR!<br>Coba angka yang lebih kecil.";
+  } else {
+    score = Math.max(1000 - (attempts - 1) * 100, 100);
+
+    document.getElementById("score").textContent = score;
+
+    message.innerHTML =
+      "🎉 SELAMAT! KAMU MENANG!<br>" +
+      "Angka rahasianya adalah " + secret +
+      "<br>Skor kamu: " + score;
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem("numberHunterBest", best);
+      document.getElementById("best").textContent = best;
+      message.innerHTML += "<br>🏆 REKOR BARU!";
+    }
+
+    input.disabled = true;
+  }
+
+  document.getElementById("history").textContent =
+    "Riwayat: " + history.join(" → ");
+  input.value = "";
+
+  if (guess !== secret) {
+    input.focus();
+  }
+}
+
+document.getElementById("guess").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") checkGuess();
+});
+
+newGame();
+</script>
+
+</body>
+</html>
